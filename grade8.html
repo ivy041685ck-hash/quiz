@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國二上（八上）全科段考重點刷題系統</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- KaTeX for Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+    }
+    .tab-active {
+      background-color: #0284c7;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-sky-50/60 to-teal-50/50 text-slate-800">
+  <div id="app" class="max-w-6xl mx-auto px-4 py-5 sm:py-8">
+    <!-- 頂部導覽列 -->
+    <header class="glass-card rounded-2xl shadow-sm border border-sky-100 p-4 sm:p-5 mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-600 to-teal-500 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-md">
+          八上
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900">國二上（八上）全科段考重點刷題系統</h1>
+            <span class="text-xs px-2.5 py-0.5 rounded-full font-bold bg-sky-100 text-sky-800 border border-sky-200">
+              八上（國二上）獨立版
+            </span>
+            <span id="sync-badge" class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800">
+              本機儲存
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            國文・英語・數學（動態出題）・自然理化・地理・歷史・公民｜每輪 20 題
+          </p>
+        </div>
+      </div>
+
+      <div id="user-bar" class="flex flex-wrap items-center gap-2"></div>
+    </header>
+
+    <!-- 登入畫面 -->
+    <section id="login-view" class="glass-card rounded-3xl shadow-md border border-sky-100 p-6 sm:p-10 max-w-xl mx-auto mt-6">
+      <div class="text-center mb-6">
+        <span class="inline-block text-xs font-semibold tracking-wider uppercase px-3 py-1 rounded-full bg-sky-100 text-sky-700 mb-3">
+          八上專用 · 免密碼登入 · 跨裝置同步
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">輸入學生名稱開始刷題</h2>
+        <p class="text-sm text-slate-500 mt-2 leading-relaxed">
+          使用獨立儲存空間（<code class="text-sky-700 font-semibold">exam_g8_</code>），與七上紀錄完全分開，互不覆蓋。
+        </p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="username-input" class="block text-sm font-medium text-slate-700 mb-1.5">學生名稱（暱稱或班級座號）</label>
+          <input
+            id="username-input"
+            type="text"
+            maxlength="24"
+            placeholder="例如：80105、小華、Alex"
+            class="w-full rounded-xl border border-slate-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-sky-500 bg-white"
+          />
+          <p id="login-error" class="hidden text-xs text-rose-600 font-medium mt-1.5">請輸入至少 1 個字元的學生名稱。</p>
+        </div>
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-600 to-teal-500 hover:from-sky-700 hover:to-teal-600 text-white font-semibold shadow-md transition active:scale-[0.99]"
+        >
+          進入八上全科儀表板
+        </button>
+      </form>
+
+      <div id="recent-users-box" class="mt-6 pt-5 border-t border-slate-200 hidden">
+        <p class="text-xs font-medium text-slate-500 mb-2">最近使用過的八上名稱（點選快速切換）：</p>
+        <div id="recent-users-list" class="flex flex-wrap gap-2"></div>
+      </div>
+    </section>
+
+    <!-- 登入後主介面 -->
+    <div id="main-shell" class="hidden space-y-6">
+      <!-- 分頁切換 -->
+      <nav class="flex flex-wrap items-center gap-2 glass-card p-1.5 rounded-2xl border border-slate-200/80 shadow-sm w-fit">
+        <button data-tab="dashboard" class="nav-tab tab-active px-4 py-2 rounded-xl text-sm font-semibold transition">
+          儀表板與設定
+        </button>
+        <button data-tab="wrongbook" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          錯題本檢討 <span id="tab-wrong-count" class="ml-1 text-xs px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700">0</span>
+        </button>
+        <button data-tab="history" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+          歷史回合紀錄
+        </button>
+      </nav>
+
+      <!-- 儀表板分頁 -->
+      <main id="dashboard-view" class="space-y-6">
+        <!-- KPI 卡片 -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="glass-card rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">累計答題數</p>
+            <p id="kpi-total" class="text-2xl sm:text-3xl font-bold text-sky-700 mt-1">0</p>
+            <p class="text-xs text-slate-400 mt-1">八上全科總計</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">總答題率</p>
+            <p id="kpi-accuracy" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0.0%</p>
+            <p id="kpi-correct-sub" class="text-xs text-slate-400 mt-1">答對 0 題</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">已完成回合數</p>
+            <p id="kpi-rounds" class="text-2xl sm:text-3xl font-bold text-teal-600 mt-1">0</p>
+            <p class="text-xs text-slate-400 mt-1">每輪 20 題</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+            <p class="text-xs font-medium text-slate-500">最弱科目／單元</p>
+            <p id="kpi-weakest" class="text-base sm:text-lg font-bold text-rose-600 mt-1 truncate">尚未評估</p>
+            <p id="kpi-weakest-sub" class="text-xs text-slate-400 mt-1">作答後自動偵測</p>
+          </div>
+        </section>
+
+        <!-- 科目篩選與出題模式 -->
+        <section class="glass-card rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">八上 7 大科目掌握度與練習範圍</h2>
+              <p class="text-xs text-slate-500 mt-0.5">高於 80% 綠色・60–79% 黃色・低於 60% 紅色。可切換「全科弱點加強混合」或「單科集中練習」。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="select-all-btn" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 font-medium">
+                全科選取
+              </button>
+              <select id="mode-select" class="text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 px-3 py-1.5 rounded-lg focus:outline-none">
+                <option value="weakness">全科弱點加強混合</option>
+                <option value="single">單科集中練習</option>
+                <option value="uniform">全科均勻隨機</option>
+              </select>
+              <select id="single-subject-select" class="hidden text-xs font-semibold bg-white text-slate-800 border border-slate-300 px-3 py-1.5 rounded-lg focus:outline-none"></select>
+            </div>
+          </div>
+
+          <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200/80">
+            <p id="selected-subjects-hint" class="text-xs text-slate-500">已選取 7 / 7 科</p>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button
+                id="retry-wrong-dash-btn"
+                type="button"
+                class="px-5 py-3 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-sm transition disabled:opacity-50"
+              >
+                重練錯題
+              </button>
+              <button
+                id="start-quiz-btn"
+                class="px-7 py-3 rounded-xl bg-gradient-to-r from-sky-600 to-teal-500 hover:from-sky-700 hover:to-teal-600 text-white font-semibold shadow-md transition active:scale-[0.99]"
+              >
+                開始 20 題刷題回合
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- 錯題本分頁 -->
+      <section id="wrongbook-view" class="hidden glass-card rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">八上錯題本檢討</h2>
+            <p class="text-xs text-slate-500">篩選科目檢視詳細解析，並可一鍵重練或標記已掌握。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="wrong-filter" class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white">
+              <option value="all">全部科目</option>
+            </select>
+            <button
+              id="retry-wrong-btn"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition disabled:bg-slate-300"
+            >
+              重練篩選錯題
+            </button>
+          </div>
+        </div>
+        <div id="wrongbook-list" class="space-y-3"></div>
+      </section>
+
+      <!-- 歷史回合分頁 -->
+      <section id="history-view" class="hidden glass-card rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">八上歷史回合紀錄</h2>
+          <p class="text-xs text-slate-500">追蹤每次回合的得分、正確率、花費時間與出題模式。</p>
+        </div>
+        <div id="history-list" class="space-y-2.5"></div>
+      </section>
+    </div>
+
+    <!-- 刷題介面 -->
+    <section id="quiz-view" class="hidden space-y-5">
+      <div class="glass-card rounded-2xl p-4 sm:p-5 border border-sky-100 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="quiz-progress-badge" class="px-3 py-1 rounded-full bg-sky-600 text-white text-sm font-bold">1 / 20</span>
+          <span id="quiz-subject-badge" class="px-3 py-1 rounded-full text-xs font-semibold">科目</span>
+          <span id="quiz-unit-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">單元</span>
+          <span id="quiz-mode-badge" class="hidden px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-semibold">錯題重練</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <span id="quiz-timer" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">00:00</span>
+          <span id="quiz-score-badge" class="text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+            答對：0
+          </span>
+          <button id="abort-quiz-btn" type="button" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-100">
+            返回儀表板
+          </button>
+        </div>
+      </div>
+
+      <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-sky-600 to-teal-500 transition-all duration-300" style="width: 5%"></div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-md space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p id="question-source-hint" class="text-xs text-slate-500">八上期末講義範圍</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="shuffle-options-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition"
+            >
+              ⇄ 重新洗牌選項
+            </button>
+            <button
+              id="regenerate-math-btn"
+              type="button"
+              class="hidden px-3.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-semibold transition"
+            >
+              ↻ 換一題（自由變化）
+            </button>
+          </div>
+        </div>
+
+        <div id="question-prompt" class="text-lg sm:text-xl font-semibold text-slate-900 leading-relaxed"></div>
+
+        <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <div id="explanation-box" class="hidden rounded-2xl p-5 border space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="explanation-verdict" class="font-bold text-base"></span>
+            <span id="explanation-answer-tag" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/90 border border-slate-200 text-slate-700"></span>
+          </div>
+          <div id="explanation-text" class="text-sm text-slate-700 leading-relaxed"></div>
+        </div>
+
+        <div class="flex items-center justify-end pt-2">
+          <button
+            id="next-question-btn"
+            type="button"
+            disabled
+            class="px-7 py-3 rounded-xl bg-sky-600 disabled:bg-slate-300 text-white font-semibold transition"
+          >
+            下一題
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 回合結算畫面 -->
+    <section id="summary-view" class="hidden glass-card rounded-3xl p-6 sm:p-8 border border-sky-100 shadow-md space-y-6">
+      <div class="text-center space-y-2">
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">回合完成</span>
+        <h2 id="summary-title" class="text-2xl sm:text-3xl font-bold text-slate-900">本輪得分：0 / 20</h2>
+        <p id="summary-subtitle" class="text-sm text-slate-500">正確率 0% ｜ 花費時間 00:00</p>
+      </div>
+
+      <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white space-y-3">
+        <h3 class="text-sm font-bold text-slate-800">本輪各科表現</h3>
+        <div id="summary-chart" class="space-y-3"></div>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-bold text-slate-800 mb-3">本輪錯題解析回顧</h3>
+        <div id="summary-review-list" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-3 pt-2">
+        <button id="play-again-btn" class="px-6 py-3 rounded-xl bg-gradient-to-r from-sky-600 to-teal-500 text-white font-semibold shadow">
+          再刷一輪 20 題
+        </button>
+        <button id="back-dashboard-btn" class="px-6 py-3 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100">
+          返回儀表板
+        </button>
+      </div>
+    </section>
+
+    <!-- 提示 Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white text-sm px-4 py-3 shadow-lg"></div>
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getFirestore, doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const SUBJECTS = [
+      {
+        id: 'chinese',
+        name: '國文',
+        source: '康軒版 國文 3｜L7～L10、自學二、文史第貳篇 U1～U3',
+        badgeClass: 'bg-rose-100 text-rose-800',
+        units: ['字音字形與成語', '文意理解與修辭', '自學二 閱讀與寫作', '文史第貳篇 U1～U3']
+      },
+      {
+        id: 'english',
+        name: '英語',
+        source: '康軒版 英語 3｜L5～Review 3',
+        badgeClass: 'bg-sky-100 text-sky-800',
+        units: ['未來式 will / be going to', '花費動詞 spend/cost/take/pay', '頻率副詞與問句', '交通方式與情境對話']
+      },
+      {
+        id: 'math',
+        name: '數學',
+        source: '翰林版 超級翰將 數學 3｜C4-1～C5（參數化動態出題）',
+        badgeClass: 'bg-indigo-100 text-indigo-800',
+        units: ['因式分解解方程式', '配方法與公式解', '判別式判斷根的性質', '一元二次應用題', '平均數與中位數', '眾數、百分位數與盒狀圖']
+      },
+      {
+        id: 'science',
+        name: '自然理化',
+        source: '綜合版 自然理化 3｜L5～L6',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        units: ['溫度計與溫標換算', '熱量與比熱', '熱的傳播與狀態變化', '原子結構與週期表', '元素、化合物與化學式']
+      },
+      {
+        id: 'geography',
+        name: '地理',
+        source: '康軒版 地理 3｜L5～L6',
+        badgeClass: 'bg-amber-100 text-amber-800',
+        units: ['中國南部區域', '中國北部與西北區域', '區域經濟與環境問題']
+      },
+      {
+        id: 'history',
+        name: '歷史',
+        source: '康軒版 歷史 3｜L5～L6',
+        badgeClass: 'bg-orange-100 text-orange-800',
+        units: ['近代東亞變局與改革', '清末民初的社會與文化變遷']
+      },
+      {
+        id: 'civics',
+        name: '公民與社會',
+        source: '康軒版 公民與社會 3｜L5～L6',
+        badgeClass: 'bg-purple-100 text-purple-800',
+        units: ['地方政府與地方自治', '中央與地方權限劃分', '人民的參政與民主監督']
+      }
+    ];
+
+    const SUBJECT_MAP = Object.fromEntries(SUBJECTS.map(s => [s.id, s]));
+    // 獨立於七上的 localStorage / Firestore 命名空間
+    const RECENT_USERS_KEY = 'exam_g8_recent_users';
+    const PROFILE_PREFIX = 'exam_g8_profile_';
+    const FIRESTORE_COLLECTION = 'exam_g8_profiles';
+
+    // 八上各科精選題庫
+    const STATIC_BANK = {
+      chinese: [
+        {
+          unit: '字音字形與成語',
+          prompt: '下列各組「　」中的字，何者用字完全正確？',
+          options: ['「按」部就班', '迫不「急」待', '再接再「勵」', '「川」流不息為「穿」'],
+          answer: 0,
+          explanation: '「按部就班」用字正確。其餘應為：迫不及待、再接再厲、川流不息。'
+        },
+        {
+          unit: '文意理解與修辭',
+          prompt: '古文與現代詩文中常見「借代」修辭，下列何者使用「借代」？',
+          options: ['臣本「布衣」，躬耕於南陽（以布衣代指平民）', '她的笑容像春天的陽光一樣溫暖', '飛流直下三千尺，疑是銀河落九天', '微風吹過，稻浪點頭微笑'],
+          answer: 0,
+          explanation: '「布衣」原指麻布衣服，此處借代「平民百姓」；其餘依序為譬喻、誇飾、擬人。'
+        },
+        {
+          unit: '自學二 閱讀與寫作',
+          prompt: '閱讀議論文時，若想判斷作者的主張是否具有說服力，最應該優先檢視下列何者？',
+          options: ['論據是否具體、可靠且與論點直接相關', '文章的標點符號數量是否足夠', '作者是否使用了最多成語', '標題是不是最長的句子'],
+          answer: 0,
+          explanation: '議論文的說服力核心在於「論點明確、論據充分且合理、論證邏輯嚴謹」。'
+        },
+        {
+          unit: '文史第貳篇 U1～U3',
+          prompt: '關於「近體詩」中的絕句與律詩，下列敘述何者正確？',
+          options: ['律詩共有八句，中間兩聯（頷聯、頸聯）必須對仗', '絕句共有八句，且每句都要押韻', '近體詩完全沒有字數與平仄限制', '律詩只有宋代才有，唐代尚未出現'],
+          answer: 0,
+          explanation: '律詩共八句（四聯），頷聯（3、4 句）與頸聯（5、6 句）要求對仗，偶數句須押韻。'
+        }
+      ],
+      english: [
+        {
+          unit: '未來式 will / be going to',
+          prompt: 'Look at those dark clouds! It _____ rain soon.',
+          options: ['is going to', 'will be', 'rained', 'rains'],
+          answer: 0,
+          explanation: '看到眼前明顯徵兆（烏雲密布）而預測即將發生的事，常用 be going to + 原形動詞。'
+        },
+        {
+          unit: '花費動詞 spend/cost/take/pay',
+          prompt: 'It _____ me two hours to finish my math homework last night.',
+          options: ['took', 'spent', 'cost', 'paid'],
+          answer: 0,
+          explanation: '虛主詞 It + take + 人 + 時間 + to V 表示「某人花費多少時間做某事」，last night 為過去式故選 took。'
+        },
+        {
+          unit: '花費動詞 spend/cost/take/pay',
+          prompt: 'Kevin _____ NT$500 buying that comic book yesterday.',
+          options: ['spent', 'cost', 'took', 'used'],
+          answer: 0,
+          explanation: '人當主詞，搭配 V-ing 表示「花費金錢／時間做某事」，應使用動詞 spend（過去式 spent）。'
+        },
+        {
+          unit: '交通方式與情境對話',
+          prompt: 'A: How does Lisa go to school every day?  B: She goes to school _____ MRT.',
+          options: ['by', 'on', 'in', 'with'],
+          answer: 0,
+          explanation: '表示搭乘某種交通工具且中間不加冠詞或所有格時，使用介系詞 by（by MRT）。'
+        }
+      ],
+      science: [
+        {
+          unit: '溫度計與溫標換算',
+          prompt: '若某日的室溫為攝氏 $25^\\circ\\text{C}$，換算為華氏溫度（$^\\circ\\text{F}$）是多少？',
+          options: ['$77^\\circ\\text{F}$', '$68^\\circ\\text{F}$', '$80^\\circ\\text{F}$', '$45^\\circ\\text{F}$'],
+          answer: 0,
+          explanation: '溫標換算公式：$F = \\frac{9}{5}C + 32 = \\frac{9}{5} \\times 25 + 32 = 45 + 32 = 77^\\circ\\text{F}$。'
+        },
+        {
+          unit: '熱量與比熱',
+          prompt: '質量 $200\\text{ g}$、溫度 $20^\\circ\\text{C}$ 的水，吸收 $4000\\text{ cal}$ 的熱量後（水的比熱為 $1\\text{ cal/g}\\cdot^\\circ\\text{C}$），末溫為幾度？',
+          options: ['$40^\\circ\\text{C}$', '$30^\\circ\\text{C}$', '$20^\\circ\\text{C}$', '$60^\\circ\\text{C}$'],
+          answer: 0,
+          explanation: '由 $H = m s \\Delta T$ 得 $4000 = 200 \\times 1 \\times \\Delta T$，$\\Delta T = 20^\\circ\\text{C}$，末溫為 $20 + 20 = 40^\\circ\\text{C}$。'
+        },
+        {
+          unit: '熱的傳播與狀態變化',
+          prompt: '保溫瓶的夾層抽成真空，最主要是為了防止熱以哪兩種方式散失？',
+          options: ['傳導與對流', '只有輻射', '蒸發與凝結', '只有熔化'],
+          answer: 0,
+          explanation: '真空沒有介質，可有效阻絕需要介質的「傳導」與「對流」；內壁鍍銀則可減少「輻射」。'
+        },
+        {
+          unit: '原子結構與週期表',
+          prompt: '在電中性的原子中，下列哪兩種粒子的數量必定相等？',
+          options: ['質子數與電子數', '質子數與中子數', '中子數與電子數', '原子核數與電子數'],
+          answer: 0,
+          explanation: '質子帶正電、電子帶負電、中子不帶電，電中性原子必定「質子數 = 電子數」。'
+        },
+        {
+          unit: '元素、化合物與化學式',
+          prompt: '下列哪一種物質屬於「化合物」？',
+          options: ['純水（$\\text{H}_2\\text{O}$）', '氧氣（$\\text{O}_2$）', '鐵（$\\text{Fe}$）', '空氣'],
+          answer: 0,
+          explanation: '純水由氫、氧兩種元素以固定比例化合而成，屬於化合物；氧氣與鐵為元素；空氣為混合物。'
+        }
+      ],
+      geography: [
+        {
+          unit: '中國南部區域',
+          prompt: '中國南部區域因緯度較低、季風帶來豐沛雨量，傳統農業以哪一種糧食作物為主？',
+          options: ['稻米', '小麥', '青稞', '牧草'],
+          answer: 0,
+          explanation: '秦嶺—淮河以南屬亞熱帶與熱帶季風氣候，雨熱同期，適合水稻種植。'
+        },
+        {
+          unit: '中國北部與西北區域',
+          prompt: '中國西北地區氣候乾燥，居民常利用哪一種水利設施引融化的高山雪水進行綠洲農業？',
+          options: ['坎兒井', '都江堰', '大運河', '長江三峽大壩'],
+          answer: 0,
+          explanation: '新疆吐魯番一帶為減少水分蒸發，開鑿地下渠道「坎兒井」引天山雪水灌溉。'
+        },
+        {
+          unit: '區域經濟與環境問題',
+          prompt: '長江流域與珠江三角洲在改革開放後成為重要工業區，其共同的區位優勢為何？',
+          options: ['水陸交通便利、勞動力充足且市場廣大', '終年結冰且地勢最高', '完全沒有河川經過', '全區人口密度全國最低'],
+          answer: 0,
+          explanation: '沿海與沿江地區具備海陸聯運、人口集中與政策開放等優勢，吸引大量外資與製造業。'
+        }
+      ],
+      history: [
+        {
+          unit: '近代東亞變局與改革',
+          prompt: '清末「自強運動」（洋務運動）以「師夷長技以制夷」為口號，其改革重點主要集中於哪一方面？',
+          options: ['軍事與器物層面（船堅礮利）', '全面廢除君主制度改行共和', '廢除科舉並推動白話文運動', '全面停止對外貿易'],
+          answer: 0,
+          explanation: '自強運動強調引進西方軍事科技、設立兵工廠與新式學堂，屬於器物層面的改革。'
+        },
+        {
+          unit: '清末民初的社會與文化變遷',
+          prompt: '民國初年推動的「新文化運動」（五四時期），主要提倡下列哪兩項核心精神？',
+          options: ['民主與科學（並推動白話文）', '鎖國與復古', '君主專制與八股文', '鎖港政策與朝貢體系'],
+          answer: 0,
+          explanation: '新文化運動以《新青年》為陣地，高舉「民主」與「科學」大旗，並由胡適等人提倡白話文。'
+        }
+      ],
+      civics: [
+        {
+          unit: '地方政府與地方自治',
+          prompt: '我國的地方自治層級中，下列哪一組皆屬於「地方自治團體」的行政機關首長，由人民直選產生？',
+          options: ['直轄市長、縣（市）長、鄉（鎮、市）長', '大法官與監察委員', '行政院院長與國防部長', '司法院院長與考試委員'],
+          answer: 0,
+          explanation: '地方行政首長如市長、縣長、鄉鎮市長由當地居民直接選舉產生，體現地方自治精神。'
+        },
+        {
+          unit: '中央與地方權限劃分',
+          prompt: '依據我國憲法與《地方制度法》，下列哪一項事務原則上屬於「地方政府」的職權？',
+          options: ['社區垃圾清運、公園維護與在地交通規劃', '國防軍事與宣戰媾和', '外交條約簽訂', '發行全國統一貨幣'],
+          answer: 0,
+          explanation: '涉及全國一致性的事務（國防、外交、幣制）由中央主管；因地制宜的民生事務（垃圾清運、地方道路等）由地方自治辦理。'
+        },
+        {
+          unit: '人民的參政與民主監督',
+          prompt: '我國人民若認為某位民意代表或地方首長表現不適任，依法可透過哪一種參政權將其解職？',
+          options: ['罷免權', '複決權', '創制權', '赦免權'],
+          answer: 0,
+          explanation: '選舉權用以選出公職人員；罷免權則用以監督並撤換不適任的民選公職人員。'
+        }
+      ]
+    };
+
+    // 數學 C4-1～C5 參數化動態出題引擎
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildUniqueOptions(correct, distractors) {
+      const set = new Set([correct]);
+      const opts = [correct];
+      for (const d of distractors) {
+        if (opts.length >= 4) break;
+        if (!set.has(d)) {
+          set.add(d);
+          opts.push(d);
+        }
+      }
+      let extra = 1;
+      while (opts.length < 4) {
+        const alt = `${extra++}`;
+        if (!set.has(alt)) {
+          set.add(alt);
+          opts.push(alt);
+        }
+      }
+      const shuffled = shuffle(opts);
+      return { options: shuffled, answer: shuffled.indexOf(correct) };
+    }
+
+    const MATH_TYPES = ['factor_eq', 'complete_square', 'discriminant', 'word_quad', 'stat_mean_med', 'stat_mode_pct_box'];
+
+    function generateMathQuestion(kind = null) {
+      const type = kind || MATH_TYPES[randInt(0, MATH_TYPES.length - 1)];
+
+      if (type === 'factor_eq') {
+        const r1 = randInt(1, 6);
+        const r2 = randInt(2, 7);
+        const b = -(r1 + r2);
+        const c = r1 * r2;
+        const small = Math.min(r1, r2);
+        const big = Math.max(r1, r2);
+        const correct = small === big ? `$x = ${small}$` : `$x = ${small}$ 或 $${big}$`;
+        const { options, answer } = buildUniqueOptions(correct, [
+          `$x = -${small}$ 或 $-${big}$`,
+          `$x = ${small + 1}$ 或 $${big + 1}$`,
+          `$x = ${small}$ 或 $-${big}$`
+        ]);
+        return {
+          subject: 'math',
+          mathKind: type,
+          unit: '因式分解解方程式',
+          prompt: `利用因式分解解一元二次方程式 $x^2 ${b}x + ${c} = 0$，其解為何？`,
+          options,
+          answer,
+          explanation: `十字交乘法分解為 $(x - ${r1})(x - ${r2}) = 0$，因此 $x = ${r1}$ 或 $x = ${r2}$。`
+        };
+      }
+
+      if (type === 'complete_square') {
+        const p = randInt(1, 5);
+        const k = randInt(2, 5);
+        const b = -2 * p;
+        const c = p * p - k * k;
+        const r1 = p - k;
+        const r2 = p + k;
+        const correct = `$x = ${r1}$ 或 $${r2}$`;
+        const { options, answer } = buildUniqueOptions(correct, [
+          `$x = ${-r1}$ 或 ${-r2}`,
+          `$x = ${p}$ 或 ${k}`,
+          `$x = ${p + 1}$ 或 ${p + k + 1}`
+        ]);
+        const cStr = c >= 0 ? `+ ${c}` : `- ${Math.abs(c)}`;
+        return {
+          subject: 'math',
+          mathKind: type,
+          unit: '配方法與公式解',
+          prompt: `利用配方法解 $x^2 ${b}x ${cStr} = 0$，下列何者為正確的解？`,
+          options,
+          answer,
+          explanation: `移項配方得 $(x - ${p})^2 = ${k * k}$，開平方得 $x - ${p} = \\pm ${k}$，故 $x = ${r1}$ 或 $${r2}$。`
+        };
+      }
+
+      if (type === 'discriminant') {
+        const a = randInt(1, 2);
+        const b = randInt(2, 6);
+        const mode = randInt(0, 2);
+        let c, correct, expDesc;
+        if (mode === 0) {
+          c = Math.floor((b * b) / (4 * a)) - randInt(1, 3);
+          correct = '兩相異實根';
+          expDesc = '大於 $0$，故有兩相異實根。';
+        } else if (mode === 1) {
+          const evenB = b % 2 === 0 ? b : b + 1;
+          return generateMathQuestion('discriminant');
+        } else {
+          c = Math.floor((b * b) / (4 * a)) + randInt(1, 4);
+          correct = '無實數解';
+          expDesc = '小於 $0$，故無實數解。';
+        }
+        const D = b * b - 4 * a * c;
+        const { options, answer } = buildUniqueOptions(correct, ['重根（兩相等實根）', '無實數解', '兩相異實根', '無限多組解']);
+        const cStr = c >= 0 ? `+ ${c}` : `- ${Math.abs(c)}`;
+        return {
+          subject: 'math',
+          mathKind: type,
+          unit: '判別式判斷根的性質',
+          prompt: `不解方程式，利用判別式 $b^2 - 4ac$ 判斷 $${a}x^2 + ${b}x ${cStr} = 0$ 的解的情況？`,
+          options,
+          answer,
+          explanation: `判別式 $D = ${b}^2 - 4(${a})(${c}) = ${D}$，${expDesc}`
+        };
+      }
+
+      if (type === 'word_quad') {
+        const x = randInt(3, 9);
+        const diff = randInt(1, 4);
+        const area = x * (x + diff);
+        const correct = `${x}`;
+        const { options, answer } = buildUniqueOptions(correct, [`${x + diff}`, `${x + 1}`, `${x - 1}`]);
+        return {
+          subject: 'math',
+          mathKind: type,
+          unit: '一元二次應用題',
+          prompt: `一個長方形的長比寬多 $${diff}$ 公分，面積為 $${area}$ 平方公分，請問這個長方形的「寬」是多少公分？`,
+          options,
+          answer,
+          explanation: `設寬為 $x$ 公分，則長為 $(x + ${diff})$ 公分。依題意 $x(x + ${diff}) = ${area}$，解得正數解 $x = ${x}$。`
+        };
+      }
+
+      if (type === 'stat_mean_med') {
+        const base = randInt(60, 80);
+        const raw = [base - 8, base - 3, base, base + 4, base + 7];
+        const mean = (raw.reduce((a, b) => a + b, 0) / raw.length).toFixed(1).replace(/\.0$/, '');
+        const sorted = [...raw].sort((a, b) => a - b);
+        const med = sorted[2];
+        const isMean = randInt(0, 1) === 0;
+        const correct = isMean ? `${mean}` : `${med}`;
+        const { options, answer } = buildUniqueOptions(correct, [
+          `${Number(correct) + 2}`,
+          `${Number(correct) - 2}`,
+          `${Number(correct) + 5}`
+        ]);
+        return {
+          subject: 'math',
+          mathKind: type,
+          unit: '平均數與中位數',
+          prompt: `某班 5 位同學的測驗成績分別為：${raw.join('、')}，請問這組資料的「${isMean ? '算術平均數' : '中位數'}」為何？`,
+          options,
+          answer,
+          explanation: isMean
+            ? `總和為 ${raw.reduce((a, b) => a + b, 0)}，除以 $5$ 得平均數為 $${mean}$。`
+            : `由小到大排列：${sorted.join('、')}，正中間第 $3$ 筆資料為 $${med}$。`
+        };
+      }
+
+      // stat_mode_pct_box
+      const modeVal = randInt(70, 90);
+      const data = [modeVal - 10, modeVal - 5, modeVal, modeVal, modeVal + 5, modeVal + 10, modeVal + 15];
+      const q2 = modeVal;
+      const correct = `${q2}`;
+      const { options, answer } = buildUniqueOptions(correct, [
+        `${modeVal - 5}`,
+        `${modeVal + 5}`,
+        `${modeVal + 10}`
+      ]);
+      return {
+        subject: 'math',
+        mathKind: 'stat_mode_pct_box',
+        unit: '眾數、百分位數與盒狀圖',
+        prompt: `一組由小到大排列的資料為：${data.join('、')}，請問盒狀圖中代表 $Q_2$（第 50 百分位數／中位數）的數值為何？`,
+        options,
+        answer,
+        explanation: `資料共 $7$ 筆，第 $50$ 百分位數即中位數（第 $4$ 筆資料），因此 $Q_2 = ${q2}$。`
+      };
+    }
+
+    // ===== 雲端設定：把 Firebase Console 給你的 firebaseConfig 內容貼在這裡 =====
+    const firebaseConfig = {
+      apiKey: '',
+      authDomain: '',
+      projectId: '',
+      storageBucket: '',
+      messagingSenderId: '',
+      appId: ''
+    };
+    // =====================================================================
+
+    let db = null;
+    let cloudReady = false;
+    let syncedKey = null; // 已成功讀過雲端的名稱；沒讀到就不寫雲端，避免覆蓋
+    const appId = 'exam_g8_app';
+
+    function withTimeout(promise, ms = 8000) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+      ]);
+    }
+
+    async function initFirebase() {
+      try {
+        if (!firebaseConfig.apiKey || !firebaseConfig.projectId) return;
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        await withTimeout(signInAnonymously(getAuth(app)));
+        cloudReady = true;
+      } catch (err) {
+        console.warn('Firebase 初始化失敗', err);
+        cloudReady = false;
+      }
+    }
+    const firebaseInit = initFirebase();
+
+    function normalizeId(name) {
+      return name.trim().toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff_-]/g, '_');
+    }
+
+    function createDefaultProfile(username) {
+      const stats = {};
+      SUBJECTS.forEach(s => {
+        stats[s.id] = { attempts: 0, correct: 0, enabled: true };
+      });
+      return {
+        username,
+        totalAnswered: 0,
+        totalCorrect: 0,
+        roundsCompleted: 0,
+        mode: 'weakness',
+        singleSubject: 'math',
+        stats,
+        unitStats: {},
+        wrongBook: [],
+        history: [],
+        updatedAt: 0
+      };
+    }
+
+    function mergeProfile(username, raw) {
+      const base = createDefaultProfile(username);
+      if (!raw) return base;
+      const merged = { ...base, ...raw };
+      SUBJECTS.forEach(s => {
+        merged.stats[s.id] = { ...base.stats[s.id], ...(raw.stats?.[s.id] || {}) };
+      });
+      merged.unitStats = raw.unitStats || {};
+      merged.wrongBook = Array.isArray(raw.wrongBook) ? raw.wrongBook : [];
+      merged.history = Array.isArray(raw.history) ? raw.history : [];
+      return merged;
+    }
+
+    function profileRef(key) {
+      return doc(db, 'artifacts', appId, 'public', 'data', FIRESTORE_COLLECTION, key);
+    }
+
+    async function loadProfile(username) {
+      await firebaseInit;
+      const key = normalizeId(username);
+      const localRaw = localStorage.getItem(PROFILE_PREFIX + key);
+      let profile = mergeProfile(username, localRaw ? JSON.parse(localRaw) : null);
+      syncedKey = null;
+      if (cloudReady) {
+        try {
+          const snap = await withTimeout(getDoc(profileRef(key)));
+          if (snap.exists()) {
+            const remote = snap.data();
+            if ((remote.updatedAt || 0) >= (profile.updatedAt || 0)) {
+              profile = mergeProfile(username, remote);
+            }
+          }
+          syncedKey = key;
+        } catch (err) {
+          console.warn('雲端讀取失敗', err);
+        }
+      }
+      updateSyncBadge();
+      return profile;
+    }
+
+    // 寫入本機與雲端，不更動時間戳記
+    function persistProfile(profile) {
+      const key = normalizeId(profile.username);
+      localStorage.setItem(PROFILE_PREFIX + key, JSON.stringify(profile));
+      const recent = JSON.parse(localStorage.getItem(RECENT_USERS_KEY) || '[]');
+      localStorage.setItem(RECENT_USERS_KEY, JSON.stringify([profile.username, ...recent.filter(u => u !== profile.username)].slice(0, 6)));
+
+      // 全新且尚未作答的資料不上傳；不等待伺服器回應，斷網時畫面才不會卡住
+      if (cloudReady && syncedKey === key && profile.updatedAt > 0) {
+        setDoc(profileRef(key), profile).catch(err => {
+          console.warn('雲端寫入失敗', err);
+          syncedKey = null;
+          updateSyncBadge();
+        });
+      }
+    }
+
+    async function saveProfile(profile) {
+      profile.updatedAt = Date.now();
+      persistProfile(profile);
+    }
+
+    function renderMathText(container, text) {
+      container.textContent = '';
+      const parts = String(text).split(/(\$[^$]+\$)/g);
+      parts.forEach(part => {
+        if (part.startsWith('$') && part.endsWith('$')) {
+          const expr = part.slice(1, -1);
+          const span = document.createElement('span');
+          if (window.katex) {
+            try {
+              window.katex.render(expr, span, { throwOnError: false });
+              container.appendChild(span);
+              return;
+            } catch (_) {}
+          }
+          span.textContent = expr;
+          container.appendChild(span);
+        } else {
+          container.appendChild(document.createTextNode(part));
+        }
+      });
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function updateSyncBadge() {
+      const badge = document.getElementById('sync-badge');
+      if (cloudReady && (!state.username || syncedKey === normalizeId(state.username))) {
+        badge.textContent = '雲端同步中';
+        badge.className = 'text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-800';
+      } else {
+        badge.textContent = '本機儲存';
+        badge.className = 'text-xs px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800';
+      }
+    }
+
+    const state = {
+      username: '',
+      profile: null,
+      quiz: null,
+      timerId: null
+    };
+
+    function pickSubjectWeighted(profile) {
+      if (profile.mode === 'single') {
+        return profile.singleSubject || 'math';
+      }
+      const enabled = SUBJECTS.filter(s => profile.stats[s.id]?.enabled !== false);
+      if (!enabled.length) return 'math';
+      if (profile.mode === 'uniform') {
+        return enabled[randInt(0, enabled.length - 1)].id;
+      }
+      const weights = enabled.map(s => {
+        const st = profile.stats[s.id] || { attempts: 0, correct: 0 };
+        const wrong = st.attempts - st.correct;
+        const smoothedErr = (wrong + 1) / (st.attempts + 3);
+        return 0.7 + smoothedErr * 2.5;
+      });
+      const total = weights.reduce((a, b) => a + b, 0);
+      let r = Math.random() * total;
+      for (let i = 0; i < enabled.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return enabled[i].id;
+      }
+      return enabled[enabled.length - 1].id;
+    }
+
+    function buildSingleQuestion(subjectId) {
+      if (subjectId === 'math') return generateMathQuestion();
+      const pool = STATIC_BANK[subjectId] || STATIC_BANK.chinese;
+      const item = pool[randInt(0, pool.length - 1)];
+      const correctText = item.options[item.answer];
+      const shuffled = shuffle(item.options);
+      return {
+        subject: subjectId,
+        unit: item.unit,
+        prompt: item.prompt,
+        options: shuffled,
+        answer: shuffled.indexOf(correctText),
+        explanation: item.explanation
+      };
+    }
+
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function renderUserBar() {
+      const bar = document.getElementById('user-bar');
+      bar.textContent = '';
+      if (!state.username) return;
+      const tag = document.createElement('span');
+      tag.className = 'text-sm font-semibold text-slate-800 bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-xl';
+      tag.textContent = `👤 ${state.username}`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'text-xs px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-100 font-medium';
+      btn.textContent = '切換 / 登出';
+      btn.addEventListener('click', () => {
+        stopTimer();
+        state.username = '';
+        state.profile = null;
+        state.quiz = null;
+        document.getElementById('main-shell').classList.add('hidden');
+        document.getElementById('quiz-view').classList.add('hidden');
+        document.getElementById('summary-view').classList.add('hidden');
+        document.getElementById('login-view').classList.remove('hidden');
+        renderUserBar();
+        renderRecentUsers();
+      });
+      bar.appendChild(tag);
+      bar.appendChild(btn);
+    }
+
+    function renderRecentUsers() {
+      const recent = JSON.parse(localStorage.getItem(RECENT_USERS_KEY) || '[]');
+      const box = document.getElementById('recent-users-box');
+      const list = document.getElementById('recent-users-list');
+      list.textContent = '';
+      if (!recent.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      recent.forEach(name => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-sky-400 text-xs font-medium text-slate-700';
+        b.textContent = name;
+        b.addEventListener('click', () => loginAs(name));
+        list.appendChild(b);
+      });
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-tab tab-active px-4 py-2 rounded-xl text-sm font-semibold transition'
+          : 'nav-tab px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition';
+      });
+      document.getElementById('dashboard-view').classList.toggle('hidden', tab !== 'dashboard');
+      document.getElementById('wrongbook-view').classList.toggle('hidden', tab !== 'wrongbook');
+      document.getElementById('history-view').classList.toggle('hidden', tab !== 'history');
+      if (tab === 'wrongbook') renderWrongBook();
+      if (tab === 'history') renderHistory();
+    }
+
+    function renderDashboard() {
+      const p = state.profile;
+      const acc = p.totalAnswered > 0 ? ((p.totalCorrect / p.totalAnswered) * 100).toFixed(1) : '0.0';
+      document.getElementById('kpi-total').textContent = String(p.totalAnswered);
+      document.getElementById('kpi-accuracy').textContent = `${acc}%`;
+      document.getElementById('kpi-correct-sub').textContent = `答對 ${p.totalCorrect} 題`;
+      document.getElementById('kpi-rounds').textContent = String(p.roundsCompleted);
+      document.getElementById('tab-wrong-count').textContent = String(p.wrongBook.length);
+      document.getElementById('mode-select').value = p.mode || 'weakness';
+      document.getElementById('single-subject-select').classList.toggle('hidden', p.mode !== 'single');
+      document.getElementById('single-subject-select').value = p.singleSubject || 'math';
+      document.getElementById('retry-wrong-dash-btn').disabled = p.wrongBook.length === 0;
+
+      let weakestUnit = null;
+      let maxErr = -1;
+      Object.entries(p.unitStats || {}).forEach(([k, st]) => {
+        if (st.attempts >= 1) {
+          const err = (st.attempts - st.correct) / st.attempts;
+          if (err > maxErr) {
+            maxErr = err;
+            weakestUnit = k;
+          }
+        }
+      });
+      if (weakestUnit) {
+        document.getElementById('kpi-weakest').textContent = weakestUnit;
+        document.getElementById('kpi-weakest-sub').textContent = `錯誤率 ${Math.round(maxErr * 100)}%`;
+      } else {
+        document.getElementById('kpi-weakest').textContent = '尚未評估';
+        document.getElementById('kpi-weakest-sub').textContent = '作答後自動偵測';
+      }
+
+      const grid = document.getElementById('subjects-grid');
+      grid.textContent = '';
+      let enabledCount = 0;
+
+      SUBJECTS.forEach(s => {
+        const st = p.stats[s.id];
+        if (st.enabled !== false) enabledCount++;
+        const rate = st.attempts > 0 ? Math.round((st.correct / st.attempts) * 100) : null;
+
+        let barColor = 'bg-slate-200';
+        let badgeStyle = 'bg-slate-100 text-slate-600';
+        let badgeText = '未作答';
+        if (rate !== null) {
+          if (rate >= 80) {
+            barColor = 'bg-emerald-500';
+            badgeStyle = 'bg-emerald-100 text-emerald-700';
+            badgeText = `${rate}% 精熟`;
+          } else if (rate >= 60) {
+            barColor = 'bg-amber-400';
+            badgeStyle = 'bg-amber-100 text-amber-800';
+            badgeText = `${rate}% 良好`;
+          } else {
+            barColor = 'bg-rose-500';
+            badgeStyle = 'bg-rose-100 text-rose-700';
+            badgeText = `${rate}% 待加強`;
+          }
+        }
+
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl border border-slate-200 bg-white space-y-2.5';
+        const top = document.createElement('div');
+        top.className = 'flex items-center justify-between gap-2';
+        const left = document.createElement('label');
+        left.className = 'flex items-center gap-2.5 cursor-pointer';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = st.enabled !== false;
+        cb.className = 'accent-sky-600 w-4 h-4';
+        cb.addEventListener('change', async () => {
+          st.enabled = cb.checked;
+          await saveProfile(p);
+          renderDashboard();
+        });
+        const nameTag = document.createElement('span');
+        nameTag.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${s.badgeClass}`;
+        nameTag.textContent = s.name;
+        left.appendChild(cb);
+        left.appendChild(nameTag);
+
+        const badge = document.createElement('span');
+        badge.className = `text-xs px-2 py-0.5 rounded-full font-semibold ${badgeStyle}`;
+        badge.textContent = badgeText;
+        top.appendChild(left);
+        top.appendChild(badge);
+
+        const src = document.createElement('p');
+        src.className = 'text-xs text-slate-400';
+        src.textContent = s.source;
+
+        const barBg = document.createElement('div');
+        barBg.className = 'w-full h-2.5 bg-slate-100 rounded-full overflow-hidden';
+        const barFill = document.createElement('div');
+        barFill.className = `h-full ${barColor} transition-all`;
+        barFill.style.width = `${rate ?? 0}%`;
+        barBg.appendChild(barFill);
+
+        const meta = document.createElement('p');
+        meta.className = 'text-xs text-slate-500';
+        meta.textContent = `已答 ${st.attempts} 題（答對 ${st.correct} 題）`;
+
+        card.appendChild(top);
+        card.appendChild(src);
+        card.appendChild(barBg);
+        card.appendChild(meta);
+        grid.appendChild(card);
+      });
+
+      document.getElementById('selected-subjects-hint').textContent =
+        p.mode === 'single'
+          ? `單科集中模式：${SUBJECT_MAP[p.singleSubject || 'math'].name}`
+          : `已選取 ${enabledCount} / ${SUBJECTS.length} 科`;
+    }
+
+    function renderWrongBook() {
+      const filter = document.getElementById('wrong-filter').value;
+      const list = document.getElementById('wrongbook-list');
+      list.textContent = '';
+      const items = state.profile.wrongBook.filter(w => filter === 'all' || w.subject === filter);
+      document.getElementById('retry-wrong-btn').disabled = items.length === 0;
+      if (!items.length) {
+        const p = document.createElement('p');
+        p.className = 'text-sm text-slate-400 py-8 text-center';
+        p.textContent = '目前沒有符合條件的錯題紀錄！';
+        list.appendChild(p);
+        return;
+      }
+      items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl border border-rose-200 bg-rose-50/50 space-y-2';
+        const top = document.createElement('div');
+        top.className = 'flex items-center justify-between gap-2';
+        const meta = document.createElement('span');
+        meta.className = 'text-xs font-bold text-rose-800';
+        meta.textContent = `${SUBJECT_MAP[item.subject]?.name || item.subject} · ${item.unit}`;
+        const doneBtn = document.createElement('button');
+        doneBtn.type = 'button';
+        doneBtn.className = 'text-xs px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50 font-semibold';
+        doneBtn.textContent = '✓ 標記已掌握';
+        doneBtn.addEventListener('click', async () => {
+          state.profile.wrongBook = state.profile.wrongBook.filter(w => w.id !== item.id);
+          await saveProfile(state.profile);
+          document.getElementById('tab-wrong-count').textContent = String(state.profile.wrongBook.length);
+          renderWrongBook();
+          showToast('已標記掌握並移出錯題本');
+        });
+        top.appendChild(meta);
+        top.appendChild(doneBtn);
+
+        const qEl = document.createElement('div');
+        qEl.className = 'text-sm font-semibold text-slate-900';
+        renderMathText(qEl, item.prompt);
+
+        const expEl = document.createElement('div');
+        expEl.className = 'text-xs text-slate-600 leading-relaxed';
+        renderMathText(expEl, `正解：${item.correctOption}｜${item.explanation}`);
+
+        card.appendChild(top);
+        card.appendChild(qEl);
+        card.appendChild(expEl);
+        list.appendChild(card);
+      });
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('history-list');
+      list.textContent = '';
+      if (!state.profile.history.length) {
+        const p = document.createElement('p');
+        p.className = 'text-sm text-slate-400 py-8 text-center';
+        p.textContent = '尚未完成任何八上回合。';
+        list.appendChild(p);
+        return;
+      }
+      state.profile.history.forEach(h => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between p-4 rounded-2xl border border-slate-200 bg-white';
+        const left = document.createElement('div');
+        const date = document.createElement('p');
+        date.className = 'text-sm font-semibold text-slate-800';
+        date.textContent = h.date;
+        const sub = document.createElement('p');
+        sub.className = 'text-xs text-slate-400';
+        sub.textContent = `模式：${h.modeLabel} ｜ 花費時間：${h.duration || '00:00'}`;
+        left.appendChild(date);
+        left.appendChild(sub);
+
+        const right = document.createElement('div');
+        right.className = 'text-right';
+        const sc = document.createElement('p');
+        sc.className = 'text-base font-bold text-sky-700';
+        sc.textContent = `${h.score} / ${h.total || 20}`;
+        const rate = document.createElement('p');
+        rate.className = 'text-xs font-semibold text-emerald-600';
+        rate.textContent = `${Math.round((h.score / (h.total || 20)) * 100)}%`;
+        right.appendChild(sc);
+        right.appendChild(rate);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        list.appendChild(row);
+      });
+    }
+
+    let starting = false;
+
+    async function startQuiz(isRetryWrong = false) {
+      if (starting || !state.profile) return;
+      starting = true;
+      // 開始前先抓最新紀錄，避免蓋掉另一台裝置剛做完的進度
+      const username = state.username;
+      const latest = await loadProfile(username);
+      starting = false;
+      if (state.username !== username) return;
+      state.profile = latest;
+      let questions = [];
+      if (isRetryWrong) {
+        const filter = document.getElementById('wrong-filter')?.value || 'all';
+        const items = state.profile.wrongBook.filter(w => filter === 'all' || w.subject === filter).slice(0, 20);
+        if (!items.length) {
+          showToast('目前沒有可重練的錯題');
+          return;
+        }
+        questions = items.map(w => {
+          const opts = w.options?.length === 4 ? shuffle(w.options) : shuffle([w.correctOption, '以上皆非', '條件不足', '無法判斷']);
+          return {
+            subject: w.subject,
+            unit: w.unit,
+            prompt: w.prompt,
+            options: opts,
+            answer: opts.indexOf(w.correctOption),
+            explanation: w.explanation,
+            wrongId: w.id
+          };
+        });
+      } else {
+        for (let i = 0; i < 20; i++) {
+          questions.push(buildSingleQuestion(pickSubjectWeighted(state.profile)));
+        }
+      }
+
+      stopTimer();
+      state.quiz = {
+        questions,
+        total: questions.length,
+        index: 0,
+        score: 0,
+        elapsedSec: 0,
+        answered: false,
+        isRetryWrong,
+        records: []
+      };
+      document.getElementById('quiz-timer').textContent = '00:00';
+      state.timerId = setInterval(() => {
+        if (!state.quiz) return;
+        state.quiz.elapsedSec += 1;
+        document.getElementById('quiz-timer').textContent = formatTime(state.quiz.elapsedSec);
+      }, 1000);
+
+      document.getElementById('main-shell').classList.add('hidden');
+      document.getElementById('summary-view').classList.add('hidden');
+      document.getElementById('quiz-view').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const qz = state.quiz;
+      const q = qz.questions[qz.index];
+      const subObj = SUBJECT_MAP[q.subject];
+      qz.answered = false;
+
+      document.getElementById('quiz-progress-badge').textContent = `${qz.index + 1} / ${qz.total}`;
+      const subBadge = document.getElementById('quiz-subject-badge');
+      subBadge.textContent = subObj.name;
+      subBadge.className = `px-3 py-1 rounded-full text-xs font-semibold ${subObj.badgeClass}`;
+      document.getElementById('quiz-unit-badge').textContent = q.unit;
+      document.getElementById('quiz-mode-badge').classList.toggle('hidden', !qz.isRetryWrong);
+      document.getElementById('quiz-score-badge').textContent = `答對：${qz.score}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((qz.index + 1) / qz.total) * 100}%`;
+      document.getElementById('question-source-hint').textContent = subObj.source;
+      document.getElementById('regenerate-math-btn').classList.toggle('hidden', q.subject !== 'math' || qz.isRetryWrong);
+      document.getElementById('shuffle-options-btn').disabled = false;
+      document.getElementById('explanation-box').classList.add('hidden');
+      document.getElementById('next-question-btn').disabled = true;
+      document.getElementById('next-question-btn').textContent = qz.index === qz.total - 1 ? '查看結算' : '下一題';
+
+      renderMathText(document.getElementById('question-prompt'), q.prompt);
+
+      const container = document.getElementById('options-container');
+      container.textContent = '';
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50/40 transition flex items-center gap-3';
+        const badge = document.createElement('span');
+        badge.className = 'w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0';
+        badge.textContent = ['A', 'B', 'C', 'D'][idx];
+        const text = document.createElement('span');
+        text.className = 'text-sm sm:text-base font-medium text-slate-800';
+        renderMathText(text, opt);
+        btn.appendChild(badge);
+        btn.appendChild(text);
+        btn.addEventListener('click', () => submitAnswer(idx));
+        container.appendChild(btn);
+      });
+    }
+
+    async function submitAnswer(chosenIdx) {
+      const qz = state.quiz;
+      if (qz.answered) return;
+      qz.answered = true;
+      document.getElementById('shuffle-options-btn').disabled = true;
+
+      const q = qz.questions[qz.index];
+      const isCorrect = chosenIdx === q.answer;
+      const p = state.profile;
+      p.totalAnswered += 1;
+      p.stats[q.subject].attempts += 1;
+      const unitKey = `${SUBJECT_MAP[q.subject].name}·${q.unit}`;
+      if (!p.unitStats[unitKey]) p.unitStats[unitKey] = { attempts: 0, correct: 0 };
+      p.unitStats[unitKey].attempts += 1;
+
+      if (isCorrect) {
+        qz.score += 1;
+        p.totalCorrect += 1;
+        p.stats[q.subject].correct += 1;
+        p.unitStats[unitKey].correct += 1;
+        if (qz.isRetryWrong && q.wrongId) {
+          p.wrongBook = p.wrongBook.filter(w => w.id !== q.wrongId);
+        }
+      } else {
+        p.wrongBook.unshift({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          subject: q.subject,
+          unit: q.unit,
+          prompt: q.prompt,
+          options: [...q.options],
+          correctOption: q.options[q.answer],
+          explanation: q.explanation
+        });
+        p.wrongBook = p.wrongBook.slice(0, 80);
+      }
+
+      qz.records.push({
+        subject: q.subject,
+        unit: q.unit,
+        prompt: q.prompt,
+        correctOption: q.options[q.answer],
+        explanation: q.explanation,
+        isCorrect
+      });
+
+      const buttons = Array.from(document.getElementById('options-container').children);
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.answer) {
+          b.className = 'text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 flex items-center gap-3';
+        } else if (i === chosenIdx && !isCorrect) {
+          b.className = 'text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 flex items-center gap-3';
+        }
+      });
+
+      const expBox = document.getElementById('explanation-box');
+      expBox.classList.remove('hidden');
+      expBox.className = isCorrect
+        ? 'rounded-2xl p-5 border space-y-2 bg-emerald-50/70 border-emerald-200'
+        : 'rounded-2xl p-5 border space-y-2 bg-rose-50/70 border-rose-200';
+      const v = document.getElementById('explanation-verdict');
+      v.textContent = isCorrect ? '✓ 答對了！' : '✕ 答錯了，已納入錯題本並更新弱點權重';
+      v.className = isCorrect ? 'font-bold text-base text-emerald-700' : 'font-bold text-base text-rose-700';
+      document.getElementById('explanation-answer-tag').textContent = `正確答案：${['A', 'B', 'C', 'D'][q.answer]}`;
+      renderMathText(document.getElementById('explanation-text'), q.explanation);
+
+      document.getElementById('quiz-score-badge').textContent = `答對：${qz.score}`;
+      document.getElementById('next-question-btn').disabled = false;
+      await saveProfile(p);
+    }
+
+    async function finishRound() {
+      stopTimer();
+      const qz = state.quiz;
+      const p = state.profile;
+      const duration = formatTime(qz.elapsedSec);
+      const pct = Math.round((qz.score / qz.total) * 100);
+      p.roundsCompleted += 1;
+      const now = new Date();
+      let modeLabel = '弱點加強';
+      if (qz.isRetryWrong) modeLabel = '錯題重練';
+      else if (p.mode === 'single') modeLabel = `單科集中（${SUBJECT_MAP[p.singleSubject || 'math'].name}）`;
+      else if (p.mode === 'uniform') modeLabel = '全科均勻隨機';
+
+      p.history.unshift({
+        date: `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+        score: qz.score,
+        total: qz.total,
+        duration,
+        modeLabel
+      });
+      p.history = p.history.slice(0, 30);
+      await saveProfile(p);
+
+      document.getElementById('quiz-view').classList.add('hidden');
+      document.getElementById('summary-view').classList.remove('hidden');
+      document.getElementById('summary-title').textContent = `本輪得分：${qz.score} / ${qz.total}`;
+      document.getElementById('summary-subtitle').textContent = `正確率 ${pct}% ｜ 花費時間 ${duration}`;
+
+      const chart = document.getElementById('summary-chart');
+      chart.textContent = '';
+      const map = {};
+      qz.records.forEach(r => {
+        if (!map[r.subject]) map[r.subject] = { total: 0, ok: 0 };
+        map[r.subject].total++;
+        if (r.isCorrect) map[r.subject].ok++;
+      });
+      Object.entries(map).forEach(([sid, val]) => {
+        const spct = Math.round((val.ok / val.total) * 100);
+        const color = spct >= 80 ? 'bg-emerald-500' : spct >= 60 ? 'bg-amber-400' : 'bg-rose-500';
+        const row = document.createElement('div');
+        row.className = 'space-y-1';
+        const label = document.createElement('div');
+        label.className = 'flex justify-between text-xs font-semibold text-slate-700';
+        const lName = document.createElement('span');
+        lName.textContent = SUBJECT_MAP[sid].name;
+        const lVal = document.createElement('span');
+        lVal.textContent = `${val.ok} / ${val.total}（${spct}%）`;
+        label.appendChild(lName);
+        label.appendChild(lVal);
+        const bg = document.createElement('div');
+        bg.className = 'w-full h-3 bg-slate-100 rounded-full overflow-hidden';
+        const fill = document.createElement('div');
+        fill.className = `h-full ${color} transition-all`;
+        fill.style.width = `${spct}%`;
+        bg.appendChild(fill);
+        row.appendChild(label);
+        row.appendChild(bg);
+        chart.appendChild(row);
+      });
+
+      const review = document.getElementById('summary-review-list');
+      review.textContent = '';
+      const wrongs = qz.records.filter(r => !r.isCorrect);
+      if (!wrongs.length) {
+        const ok = document.createElement('p');
+        ok.className = 'text-sm text-emerald-700 font-semibold text-center py-6 bg-emerald-50 rounded-2xl';
+        ok.textContent = '太厲害了！本輪全部答對！';
+        review.appendChild(ok);
+      } else {
+        wrongs.forEach(w => {
+          const card = document.createElement('div');
+          card.className = 'p-4 rounded-2xl border border-rose-200 bg-rose-50/50 space-y-1';
+          const tag = document.createElement('p');
+          tag.className = 'text-xs font-bold text-rose-800';
+          tag.textContent = `${SUBJECT_MAP[w.subject].name} · ${w.unit}`;
+          const pr = document.createElement('div');
+          pr.className = 'text-sm font-medium text-slate-900';
+          renderMathText(pr, w.prompt);
+          const ex = document.createElement('div');
+          ex.className = 'text-xs text-slate-600';
+          renderMathText(ex, `正解：${w.correctOption}｜${w.explanation}`);
+          card.appendChild(tag);
+          card.appendChild(pr);
+          card.appendChild(ex);
+          review.appendChild(card);
+        });
+      }
+    }
+
+    async function loginAs(rawName) {
+      const name = rawName.trim();
+      if (!name) {
+        document.getElementById('login-error').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('login-error').classList.add('hidden');
+      state.username = name;
+      state.profile = await loadProfile(name);
+      persistProfile(state.profile);
+      renderUserBar();
+      renderDashboard();
+      switchTab('dashboard');
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('main-shell').classList.remove('hidden');
+      showToast(`歡迎回來，${name}！（八上系統）`);
+    }
+
+    // 初始化下拉選單
+    const filterSel = document.getElementById('wrong-filter');
+    const singleSel = document.getElementById('single-subject-select');
+    SUBJECTS.forEach(s => {
+      const opt1 = document.createElement('option');
+      opt1.value = s.id;
+      opt1.textContent = s.name;
+      filterSel.appendChild(opt1);
+
+      const opt2 = document.createElement('option');
+      opt2.value = s.id;
+      opt2.textContent = `集中練習：${s.name}`;
+      singleSel.appendChild(opt2);
+    });
+    filterSel.addEventListener('change', renderWrongBook);
+
+    singleSel.addEventListener('change', async e => {
+      if (!state.profile) return;
+      state.profile.singleSubject = e.target.value;
+      await saveProfile(state.profile);
+      renderDashboard();
+    });
+
+    document.getElementById('login-form').addEventListener('submit', e => {
+      e.preventDefault();
+      loginAs(document.getElementById('username-input').value);
+    });
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('select-all-btn').addEventListener('click', async () => {
+      if (!state.profile) return;
+      SUBJECTS.forEach(s => { state.profile.stats[s.id].enabled = true; });
+      state.profile.mode = 'weakness';
+      await saveProfile(state.profile);
+      renderDashboard();
+      showToast('已選取全部 7 科');
+    });
+
+    document.getElementById('mode-select').addEventListener('change', async e => {
+      if (!state.profile) return;
+      state.profile.mode = e.target.value;
+      await saveProfile(state.profile);
+      renderDashboard();
+      const map = { weakness: '全科弱點加強混合', single: '單科集中練習', uniform: '全科均勻隨機' };
+      showToast(`已切換為：${map[e.target.value]}`);
+    });
+
+    document.getElementById('start-quiz-btn').addEventListener('click', () => startQuiz(false));
+    document.getElementById('play-again-btn').addEventListener('click', () => startQuiz(false));
+    document.getElementById('retry-wrong-btn').addEventListener('click', () => startQuiz(true));
+    document.getElementById('retry-wrong-dash-btn').addEventListener('click', () => startQuiz(true));
+
+    document.getElementById('abort-quiz-btn').addEventListener('click', () => {
+      stopTimer();
+      document.getElementById('quiz-view').classList.add('hidden');
+      document.getElementById('main-shell').classList.remove('hidden');
+      renderDashboard();
+    });
+
+    document.getElementById('back-dashboard-btn').addEventListener('click', () => {
+      document.getElementById('summary-view').classList.add('hidden');
+      document.getElementById('main-shell').classList.remove('hidden');
+      switchTab('dashboard');
+      renderDashboard();
+    });
+
+    document.getElementById('shuffle-options-btn').addEventListener('click', () => {
+      if (!state.quiz || state.quiz.answered) return;
+      const q = state.quiz.questions[state.quiz.index];
+      const correctText = q.options[q.answer];
+      q.options = shuffle(q.options);
+      q.answer = q.options.indexOf(correctText);
+      renderQuizQuestion();
+      showToast('已重新洗牌選項');
+    });
+
+    document.getElementById('regenerate-math-btn').addEventListener('click', () => {
+      if (!state.quiz || state.quiz.answered || state.quiz.isRetryWrong) return;
+      const cur = state.quiz.questions[state.quiz.index];
+      if (cur.subject !== 'math') return;
+      state.quiz.questions[state.quiz.index] = generateMathQuestion(cur.mathKind);
+      renderQuizQuestion();
+      showToast('已重新產生新的數學題目');
+    });
+
+    document.getElementById('next-question-btn').addEventListener('click', async () => {
+      if (!state.quiz || !state.quiz.answered) return;
+      if (state.quiz.index < state.quiz.total - 1) {
+        state.quiz.index += 1;
+        renderQuizQuestion();
+      } else {
+        await finishRound();
+      }
+    });
+
+    (async () => {
+      await firebaseInit;
+      updateSyncBadge();
+      renderRecentUsers();
+    })();
+  </script>
+</body>
+</html>
